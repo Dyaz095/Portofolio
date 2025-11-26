@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Proyek - Portfolio</title>
+    <style>
+        /* --- VARIABEL & STYLES SEBELUMNYA --- */
+        :root {
+            --bg-color: #ffffff;
+            --surface-color: #f8f9fa;
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --text-color: #333;
+            --text-secondary-color: #666;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding-top: 80px;
+        }
+
+        .back-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            transform: translateX(-5px);
+        }
+
+        .back-button svg {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .project-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .project-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .project-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary-color);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .tech-badge {
+            background-color: var(--surface-color);
+            color: var(--primary-color);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid var(--primary-color);
+        }
+
+        .gallery-section {
+            margin-top: 4rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: var(--text-color);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            width: 100%;
+            height: 250px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.15);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- STYLE UNTUK POPUP / MODAL --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalFadeIn 0.4s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+
+        .modal-close svg {
+            width: 20px;
+            height: 20px;
+            color: #333;
+        }
+
+        .modal-close:hover {
+            background-color: white;
+            transform: scale(1.1);
+        }
+
+        .modal-media {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .modal-media video, .modal-media img {
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        .modal-description h3 {
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .modal-description p {
+            color: var(--text-secondary-color);
+            margin-bottom: 1rem;
+        }
+
+        .modal-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .modal-tools span {
+            background-color: var(--surface-color);
+            color: var(--primary-color);
+            padding: 0.4rem 0.9rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .project-title { font-size: 2.2rem; }
+            .container { padding: 0 1rem; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .modal-content { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigasi Kembali -->
+    <nav class="back-nav">
+        <a href="index utama.html" class="back-button">
+            <svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"></path></svg>
+            Back to Home
+        </a>
+    </nav>
+
+    <!-- Konten Utama -->
+    <main class="container">
+        <header class="project-header">
+            <h1 class="project-title">Video Editing & Motion Graphics</h1>
+            <p class="project-subtitle">Kumpulan proyek kreatif dalam bidang video editing dan motion graphic, menampilkan kemampuan dalam bercerita secara visual.</p>
+            <div class="tech-stack">
+                <span class="tech-badge">Adobe Premiere Pro</span>
+                <span class="tech-badge">After Effects</span>
+                <span class="tech-badge">DaVinci Resolve</span>
+            </div>
+        </header>
+
+        <section class="gallery-section">
+            <h2 class="section-title">Gallery</h2>
+            <div class="gallery-grid">
+                
+                <!-- ========================================================= -->
+                <!-- ITEM 1: VIDEO LOKAL (AKAN MEMBUKA POPUP) -->
+                <!-- ========================================================= -->
+                <div class="gallery-item" 
+                     data-title="Cinematic Travel Video" 
+                     data-description="Video pendek yang menggabungkan footage perjalanan dengan efek cinematic dan grading warna yang dramatis." 
+                     data-tools="Premiere Pro, After Effects, Audition"
+                     data-video="Image & Video/LOMBA KONTEN AKSARADAYA 2025mp4.mp4">
+                    <img src="Image & Video/Screenshot 2025-11-26 113422.png" alt="Thumbnail Video 1">
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- ITEM 2: INSTAGRAM REEL (AKAN MEMBUKA TAB BARU) -->
+                <!-- ========================================================= -->
+                <div class="gallery-item" 
+                     data-video="Image & Video/VIDEO PPC FINISH.mp4">
+                    <!-- !!! PENTING: GANTI 'src' DI BAWAH DENGAN SCREENSHOT REEL ANDA !!! -->
+                    <img src="Image & Video/Screenshot 2025-11-26 114357.png" alt="Thumbnail Reel Instagram">
+                </div>
+                
+                <!-- TAMBAHKAN ITEM LAINNYA DI SINI DENGAN FORMAT YANG SESUAI -->
+
+            </div>
+        </section>
+    </main>
+
+    <!-- STRUKTUR POPUP / MODAL -->
+    <div id="projectModal" class="modal">
+        <button class="modal-close" aria-label="Tutup modal">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+        <div class="modal-content">
+            <div class="modal-media"></div>
+            <div class="modal-description">
+                <h3></h3>
+                <p></p>
+                <div class="modal-tools"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT UNTUK MENGATASI KEDUA JENIS KONTEN -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('projectModal');
+            const modalMedia = modal.querySelector('.modal-media');
+            const modalTitle = modal.querySelector('.modal-description h3');
+            const modalDescription = modal.querySelector('.modal-description p');
+            const modalTools = modal.querySelector('.modal-tools');
+            const closeModalBtn = modal.querySelector('.modal-close');
+
+            const galleryItems = document.querySelectorAll('.gallery-item');
+
+            galleryItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // CEK: Apakah item ini adalah link Instagram?
+                    const igLink = this.dataset.igLink;
+
+                    if (igLink) {
+                        // JIKA YA: Buka link di tab baru
+                        window.open(igLink, '_blank');
+                    } else {
+                        // JIKA TIDAK: Jalankan logika popup modal untuk video/gambar lokal
+                        const title = this.dataset.title;
+                        const description = this.dataset.description;
+                        const tools = this.dataset.tools.split(',');
+                        const videoSrc = this.dataset.video;
+                        const imageSrc = this.dataset.image;
+
+                        // Kosongkan konten modal sebelumnya
+                        modalMedia.innerHTML = '';
+                        modalTools.innerHTML = '';
+
+                        // Isi modal dengan data
+                        modalTitle.textContent = title;
+                        modalDescription.textContent = description;
+
+                        tools.forEach(tool => {
+                            const span = document.createElement('span');
+                            span.textContent = tool.trim();
+                            modalTools.appendChild(span);
+                        });
+
+                        if (videoSrc) {
+                            const video = document.createElement('video');
+                            video.src = videoSrc;
+                            video.controls = true;
+                            video.autoplay = true;
+                            modalMedia.appendChild(video);
+                        } else if (imageSrc) {
+                            const img = document.createElement('img');
+                            img.src = imageSrc;
+                            modalMedia.appendChild(img);
+                        }
+
+                        // Tampilkan modal
+                        modal.classList.add('active');
+                    }
+                });
+            });
+
+            // Fungsi untuk menutup modal
+            function closeModal() {
+                modal.classList.remove('active');
+                const video = modalMedia.querySelector('video');
+                if (video) {
+                    video.pause();
+                }
+            }
+
+            closeModalBtn.addEventListener('click', closeModal);
+
+            window.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
